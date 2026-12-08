@@ -1,0 +1,50 @@
+#!/bin/sh
+
+_cfg_is_ipv4() {
+    echo "$1" | awk -F. '
+        NF != 4 { exit 1 }
+        { for (i = 1; i <= 4; i++) if ($i !~ /^(0|[1-9][0-9]*)$/ || length($i) > 3 || $i + 0 > 255) exit 1 }'
+}
+
+_cfg_resolve() {
+    if _cfg_is_ipv4 "$1"; then echo "$1"; return; fi
+    case $1 in
+        *:*) case $1 in *[!0-9A-Fa-f:.]*) return 1 ;; *) echo "$1"; return ;; esac ;;
+        *[!0-9.]*) ;;
+        *) return 1 ;;
+    esac
+    for _cfg_family in 4 6; do
+        ping -"$_cfg_family" -c 1 -W 1 "$1" 2>/dev/null |
+            sed -n '1s/^PING [^ ]* (\([^)]*\)).*/\1/p' | grep . && return
+    done
+    return 1
+}
+
+if ! HOST=$(_cfg_resolve "${AUDIOBOOKSHELF_IP:-0.0.0.0}"); then
+    echo "AUDIOBOOKSHELF_IP '${AUDIOBOOKSHELF_IP}' is not an IP and does not resolve" >&2
+    exit 1
+fi
+
+_cfg_port=${AUDIOBOOKSHELF_PORT:-}
+_cfg_port=${_cfg_port#"${_cfg_port%%[!0]*}"}
+case $_cfg_port in
+    ''|*[!0-9]*|??????*) PORT=3333 ;;
+    *) [ "$_cfg_port" -le 65535 ] && PORT=$_cfg_port || PORT=3333 ;;
+esac
+
+_cfg_root=$(printf '%s' "${AUDIOBOOKSHELF_WEBROOT:-}" | sed 's#^/*##; s#/*$##')
+ROUTER_BASE_PATH=${_cfg_root:+/$_cfg_root}
+
+export HOST PORT ROUTER_BASE_PATH
+echo "Setting Audiobookshelf base path to '${ROUTER_BASE_PATH}', host to ${HOST}, port to ${PORT}"
+
+case $HOST in
+    0.0.0.0) _cfg_host=127.0.0.1 ;;
+    ::) _cfg_host='[::1]' ;;
+    *:*) _cfg_host="[$HOST]" ;;
+    *) _cfg_host=$HOST ;;
+esac
+printf 'url = "%s"\n' "$(printf '%s' "http://$_cfg_host:$PORT$ROUTER_BASE_PATH/healthcheck" | sed 's/[\\"]/\\&/g')" > /tmp/healthcheck.curl || true
+
+unset _cfg_family _cfg_port _cfg_root _cfg_host
+unset -f _cfg_is_ipv4 _cfg_resolve
