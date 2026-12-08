@@ -1,0 +1,10 @@
+{
+  "dependencies": [
+    {
+      "name": "audiobookshelf",
+      "repo": "advplyr/audiobookshelf",
+      "pattern": "^v\\d+\\.\\d+\\.\\d+$",
+      "stripPattern": "^v"
+    }
+  ]
+}

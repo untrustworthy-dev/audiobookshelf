@@ -1,0 +1,15 @@
+name: Check dependencies for updates
+
+on:
+  schedule:
+    - cron: "0 0 * * *"  # Run daily at midnight UTC
+  workflow_dispatch:
+
+jobs:
+  check-dependencies:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: untrustworthy-dev/actions/duck@9625c8626c531b7f8c4cf81a0b7d963e4a7db203cfe5e20fb8b7c411111d09c5
