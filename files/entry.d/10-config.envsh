@@ -33,9 +33,15 @@ case $_cfg_port in
 esac
 
 _cfg_root=$(printf '%s' "${AUDIOBOOKSHELF_WEBROOT:-}" | sed 's#^/*##; s#/*$##')
-ROUTER_BASE_PATH=${_cfg_root:+/$_cfg_root}
+case /$_cfg_root in
+    /|"$ROUTER_BASE_PATH") ;;
+    *)
+        echo "AUDIOBOOKSHELF_WEBROOT '/$_cfg_root' needs an image built with --build-arg ROUTER_BASE_PATH=/$_cfg_root; this one serves / and '$ROUTER_BASE_PATH'" >&2
+        exit 1
+        ;;
+esac
 
-export HOST PORT ROUTER_BASE_PATH
+export HOST PORT
 echo "Setting Audiobookshelf base path to '${ROUTER_BASE_PATH}', host to ${HOST}, port to ${PORT}"
 
 case $HOST in

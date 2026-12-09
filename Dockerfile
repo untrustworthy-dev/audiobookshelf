@@ -1,4 +1,6 @@
 ARG BASE_IMAGE=cgr.dev/chainguard/wolfi-base:latest
+# Compiled into the web client; the server also answers on / by prefixing unprefixed requests.
+ARG ROUTER_BASE_PATH=/audiobookshelf
 
 #=============#
 # Build Stage #
@@ -30,6 +32,7 @@ ENDRUN
 
 FROM ${BASE_IMAGE} AS build_audiobookshelf
 LABEL stage=build
+ARG ROUTER_BASE_PATH
 
 WORKDIR /build
 
@@ -68,6 +71,7 @@ ENDRUN
 #===============#
 FROM ${BASE_IMAGE} AS audiobookshelf
 ARG SOURCE_DATE_EPOCH=0
+ARG ROUTER_BASE_PATH
 
 RUN --mount=type=cache,target=/var/cache,sharing=locked \
     --mount=type=bind,from=build_audiobookshelf,source=/build/audiobookshelf,target=/mnt/audiobookshelf \
@@ -96,6 +100,7 @@ ENV APP_BIN=node \
     METADATA_PATH=/metadata \
     NODE_ENV=production \
     NUSQLITE3_PATH=/usr/local/lib/nusqlite3/libnusqlite3.so \
+    ROUTER_BASE_PATH=${ROUTER_BASE_PATH} \
     SKIP_BINARIES_CHECK=1 \
     SOURCE=docker
 EXPOSE 3333
