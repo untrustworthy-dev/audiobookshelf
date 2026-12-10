@@ -87,9 +87,9 @@ cp /mnt/libnusqlite3.so /usr/local/lib/nusqlite3/libnusqlite3.so
 cp -a /mnt/files/. /
 find /entry.d -type f -regex '.*\.\(sh\|envsh\)$' -print0 | xargs -r0 chmod +x
 chmod +x /entry.sh
-mkdir -p /config /media /metadata
-chmod 700 /config /media /metadata
-chown nonroot:nonroot /config /media /metadata
+mkdir -p /config /metadata
+chmod 700 /config /metadata
+chown nonroot:nonroot /config /metadata
 find / -xdev -exec touch -hd "@${SOURCE_DATE_EPOCH}" {} + || true
 ENDRUN
 
@@ -107,7 +107,7 @@ EXPOSE 3333
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=5 \
   CMD [ "curl", "-fsSg", "-o", "/dev/null", "--max-time", "2", "-K", "/tmp/healthcheck.curl" ]
 STOPSIGNAL SIGINT
-VOLUME [ "/config", "/media", "/metadata" ]
+VOLUME [ "/config", "/metadata" ]
 USER nonroot
 ENTRYPOINT [ "/entry.sh" ]
 CMD [ "node", "/opt/audiobookshelf/dist-server/index.js" ]
