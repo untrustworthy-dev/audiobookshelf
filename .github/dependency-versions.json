@@ -1,7 +1,7 @@
 {
   "audiobookshelf": {
-    "version": "2.38.0",
-    "url": "https://github.com/advplyr/audiobookshelf/archive/1430c9fc642d586ff91c8d4cbed20aab2c47e473.tar.gz",
-    "sha256": "91eef86158663183c224fb90c158a7cc6567dbc73eef9f748707667b41a21b84"
+    "version": "2.39.0",
+    "url": "https://github.com/advplyr/audiobookshelf/archive/59fedc7ebd3f1b623a335ec14736de6f6d8c0331.tar.gz",
+    "sha256": "9ce67fa76020792f8907dfe80457923d16f89c0eec5447e5845526e0ddf4089c"
   }
 }
